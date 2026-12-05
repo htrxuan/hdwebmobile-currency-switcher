@@ -43,6 +43,8 @@ final class HDCS_Price_Converter
         // Stamp the order with the currency the customer actually saw/paid in, so the order's
         // own record stays consistent with the converted totals it was created with.
         add_action('woocommerce_checkout_create_order', array($this, 'stamp_order_currency'), 5);
+        // Block checkout (Store API) never fires the classic hook above.
+        add_action('woocommerce_store_api_checkout_update_order_from_request', array($this, 'stamp_order_currency'), 5);
     }
 
     private function current_conversion()
