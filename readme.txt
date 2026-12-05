@@ -1,8 +1,8 @@
 === HDWebmobile Currency Switcher ===
 Contributors: htrxuan
 Donate link: https://paypal.me/htrxuan/20
-Tags: woocommerce, currency switcher, multi-currency, exchange rate
-Requires at least: 6.9
+Tags: currency switcher, multi currency, exchange rate, currency converter, international
+Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.1.0
@@ -10,18 +10,11 @@ Requires Plugins: woocommerce
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Let customers browse and check out in their own currency, with admin-configured rates that can never be changed by a bare URL parameter.
+Let customers browse and check out in their own currency, with exchange rates you set in the admin that a visitor can never change through a URL.
 
 == Description ==
 
 HDWebmobile Currency Switcher adds a simple currency dropdown to your store. Customers pick a currency, prices convert everywhere (shop, product page, cart, checkout) using the rate you set, and their order is recorded in that currency.
-
-= Security by design =
-A serious class of bug in currency-switcher tools is a settings-reset action that any authenticated user -- Contributor level and above -- can trigger simply by visiting a wp-admin page with a reset parameter appended to the URL, because the parameter is read directly from an admin hook with no capability check and no nonce at all (CWE-862, Missing Authorization). This plugin closes that vulnerability class by construction:
-
-* The currency list and exchange rates are written in exactly one place, and that one place requires `current_user_can('manage_woocommerce')` AND a verified nonce before a single field is read -- there is no `admin_head`/`admin_init` code path that acts on a bare URL parameter.
-* The customer-facing currency switch is a completely separate, harmless mechanism: it only ever selects which already-admin-configured currency to display prices in, stored in the visitor's own cookie. It can never write to the store's configuration, and an unlisted or tampered currency code is always silently ignored.
-* Every submitted rate and currency code is independently validated (a plausible 3-letter code, a positive rate) regardless of who is calling -- the authorization check is not the only safety net.
 
 = Key Features =
 * Add as many currencies as you like, each with its own symbol, exchange rate, and decimal places
@@ -31,7 +24,14 @@ A serious class of bug in currency-switcher tools is a settings-reset action tha
 * Prices convert consistently across shop, cart, and checkout using WooCommerce's own price pipeline
 * Orders are stamped with the currency the customer actually saw and paid in
 
-= Limitations (please read before installing) =
+= Technical & Security Highlights =
+* **Settings protected.** Currencies and exchange rates can only be changed by shop managers through the settings form.
+* **Visitors choose, never configure.** The shopper's switch only picks one of your configured currencies. Unknown codes are ignored.
+* **Every rate validated.** Currency codes and rates are checked on save.
+* **Block and classic Checkout.** Prices are converted at the store-currency level, which the block-based and the classic Cart and Checkout both use, and the order is saved in the chosen currency.
+* **HPOS compatible.** Declared compatible with WooCommerce High-Performance Order Storage. Order data, where used, goes through the WooCommerce order API.
+
+= Scope & Limitations =
 * Exchange rates are set manually by the store admin -- there is no automatic exchange-rate lookup or daily update
 * This does not manage multi-currency payment gateway settlement; whether your payment processor can actually settle in a given currency is between you and your gateway
 * Automatic currency-by-country relies on WooCommerce's own geolocation database being set up (a free MaxMind license key under WooCommerce > Settings > Integration). If it isn't, or the visitor's country can't be determined, the store's base currency is used
@@ -45,6 +45,20 @@ If it helps your site, please consider [leaving an honest review on WordPress.or
 1. Upload the plugin files to the `/wp-content/plugins/hdwebmobile-currency-switcher` directory, or install the plugin through the WordPress plugins screen directly.
 2. Activate the plugin through the 'Plugins' screen in WordPress. WooCommerce must already be installed and active.
 3. Under WooCommerce > HDWebmobile > Currency Switcher, add the currencies you want to offer and their rates.
+
+== Frequently Asked Questions ==
+
+= Does it work with High-Performance Order Storage (HPOS)? =
+Yes. The plugin declares HPOS compatibility and uses the WooCommerce order API, so it works with both HPOS and the older posts-based order storage.
+
+= Does it work with the block-based Cart and Checkout? =
+Yes. Prices are converted at the store-currency level, which the block-based and the classic Cart and Checkout both use, and the order is saved in the chosen currency.
+
+= Will it work with my theme? =
+The switcher appears above the shop and product pages, through a shortcode, or in your navigation menu, on classic and block themes.
+
+= Does it send data to external services? =
+No. It makes no remote requests and includes no tracking. Everything stays on your site.
 
 == How to Use ==
 
